@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche GLP — Tree v1</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&family=Cormorant+Garamond:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+:root {
+  --bg:#0e1a0e;--surface:#141f14;--surface2:#1c2d1c;--border:#2a3d2a;
+  --accent:#4ade80;--accent2:#fb923c;--accent3:#60a5fa;
+  --yellow:#fbbf24;--red:#f87171;--purple:#c084fc;
+  --text:#e8f5e8;--muted:#6b8f6b;--code-bg:#0a120a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);}
+.hero{background:linear-gradient(135deg,#0a150a 0%,#0e2010 50%,#0a1a05 100%);padding:3rem 2rem 2.5rem;text-align:center;border-bottom:2px solid var(--accent);position:relative;overflow:hidden;}
+.hero::before{content:'🌳';position:absolute;font-size:18rem;opacity:0.04;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.hero-badge{display:inline-block;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);color:var(--accent);font-family:'DM Mono',monospace;font-size:0.7rem;padding:0.3rem 0.9rem;border-radius:20px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1rem;}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:800;color:var(--text);line-height:1;margin-bottom:0.5rem;}
+.hero h1 span{color:var(--accent);}
+.hero p{color:var(--muted);font-size:0.95rem;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(14,26,14,0.97);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:0.7rem 1.5rem;display:flex;gap:0.4rem;overflow-x:auto;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{flex-shrink:0;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:0.7rem;padding:0.4rem 0.85rem;border-radius:4px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.nav-btn.active{background:var(--accent);border-color:var(--accent);color:#0a150a;font-weight:700;}
+.main{max-width:980px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+.section{display:none;}
+.section.visible{display:block;animation:up 0.3s ease;}
+@keyframes up{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.stitle{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:800;margin-bottom:0.2rem;}
+.stitle span{color:var(--accent);}
+.ssub{color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem;}
+.sdiv{height:2px;background:linear-gradient(90deg,var(--accent),transparent);margin-bottom:2rem;border-radius:1px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:1rem;overflow:hidden;}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;cursor:pointer;gap:0.8rem;transition:background 0.2s;}
+.card-h:hover{background:var(--surface2);}
+.card.open .card-h{border-bottom:1px solid var(--border);}
+.ctitle{font-weight:600;font-size:0.92rem;}
+.ctag{font-family:'DM Mono',monospace;font-size:0.6rem;padding:0.15rem 0.5rem;border-radius:4px;text-transform:uppercase;letter-spacing:0.06em;flex-shrink:0;}
+.t-green{background:rgba(74,222,128,0.1);color:var(--accent);border:1px solid rgba(74,222,128,0.25);}
+.t-orange{background:rgba(251,146,60,0.1);color:var(--accent2);border:1px solid rgba(251,146,60,0.25);}
+.t-blue{background:rgba(96,165,250,0.1);color:var(--accent3);border:1px solid rgba(96,165,250,0.25);}
+.t-yellow{background:rgba(251,191,36,0.1);color:var(--yellow);border:1px solid rgba(251,191,36,0.25);}
+.t-red{background:rgba(248,113,113,0.1);color:var(--red);border:1px solid rgba(248,113,113,0.25);}
+.t-purple{background:rgba(192,132,252,0.1);color:var(--purple);border:1px solid rgba(192,132,252,0.25);}
+.carr{color:var(--muted);font-size:0.7rem;transition:transform 0.2s;flex-shrink:0;}
+.card.open .carr{transform:rotate(180deg);}
+.card-b{display:none;padding:1.2rem;}
+.card.open .card-b{display:block;}
+p.t{font-size:0.88rem;line-height:1.78;color:#b8d4b8;margin-bottom:0.6rem;}
+h4.s{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin:1rem 0 0.5rem;}
+h4.s:first-child{margin-top:0;}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem 1.2rem;overflow-x:auto;margin:0.7rem 0;font-family:'DM Mono',monospace;font-size:0.79rem;line-height:1.7;color:#a6e3a1;}
+pre .kw{color:#cba6f7;}pre .cl{color:#89dceb;}pre .cm{color:#45475a;font-style:italic;}
+pre .st{color:#a6e3a1;}pre .nb{color:#fab387;}pre .if{color:#89b4fa;font-weight:bold;}
+code{font-family:'DM Mono',monospace;font-size:0.8rem;background:var(--surface2);padding:0.1rem 0.4rem;border-radius:4px;color:var(--accent);border:1px solid var(--border);}
+.tip{background:rgba(96,165,250,0.08);border-left:3px solid var(--accent3);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#93c5fd;margin:0.7rem 0;}
+.warn{background:rgba(251,191,36,0.08);border-left:3px solid var(--yellow);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#fde68a;margin:0.7rem 0;}
+.good{background:rgba(74,222,128,0.08);border-left:3px solid var(--accent);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#bbf7d0;margin:0.7rem 0;}
+.pat{background:rgba(192,132,252,0.08);border-left:3px solid var(--purple);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#e9d5ff;margin:0.7rem 0;}
+ul.L{list-style:none;margin:0.4rem 0;}
+ul.L li{padding:0.25rem 0 0.25rem 1.4rem;font-size:0.87rem;color:#b8d4b8;line-height:1.6;position:relative;}
+ul.L li::before{content:'→';position:absolute;left:0;color:var(--accent);font-family:'DM Mono';}
+.tw{overflow-x:auto;margin:0.7rem 0;}
+table{width:100%;border-collapse:collapse;font-size:0.83rem;}
+th{background:var(--surface2);padding:0.5rem 0.8rem;text-align:left;font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border);}
+td{padding:0.55rem 0.8rem;border-bottom:1px solid var(--surface2);vertical-align:top;line-height:1.5;color:#b8d4b8;}
+td:first-child{font-family:'DM Mono',monospace;color:var(--accent);font-size:0.78rem;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+.schema{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.2rem;margin:0.7rem 0;overflow-x:auto;}
+.schema svg{display:block;margin:0 auto;}
+.pat-badge{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(192,132,252,0.12);border:1px solid rgba(192,132,252,0.3);color:var(--purple);font-family:'DM Mono',monospace;font-size:0.72rem;padding:0.3rem 0.7rem;border-radius:20px;margin:0.3rem 0.2rem;font-weight:700;}
+.qz{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:0.85rem 1rem;margin:0.5rem 0;cursor:pointer;transition:border-color 0.2s;}
+.qz:hover{border-color:var(--accent);}
+.qz-q{font-weight:600;font-size:0.87rem;color:var(--text);}
+.qz-a{display:none;margin-top:0.6rem;padding:0.6rem 0.8rem;background:rgba(74,222,128,0.08);border-radius:4px;font-size:0.84rem;color:#bbf7d0;border:1px solid rgba(74,222,128,0.2);line-height:1.7;}
+.qz-a.show{display:block;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">GLP — Mini Projet 03 — Version 1</div>
+  <h1>Tree <span>v1</span></h1>
+  <p>Classes de données · Singleton · Simple Factory · Builder · Template Method</p>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="show('overview')">🌳 Vue d'ensemble</button>
+  <button class="nav-btn" onclick="show('data')">📊 Classes de données</button>
+  <button class="nav-btn" onclick="show('singleton')">🔒 Singleton</button>
+  <button class="nav-btn" onclick="show('factory')">🏭 Simple Factory</button>
+  <button class="nav-btn" onclick="show('builder')">🏗️ Builder</button>
+  <button class="nav-btn" onclick="show('template')">📐 Template Method</button>
+  <button class="nav-btn" onclick="show('schema')">🗺️ Schéma global</button>
+  <button class="nav-btn" onclick="show('quiz')">🧠 Quiz</button>
+</nav>
+
+<div class="main">
+
+<!-- VUE D'ENSEMBLE -->
+<div class="section visible" id="section-overview">
+  <div class="stitle">Vue d'<span>ensemble</span></div>
+  <div class="ssub">Ce que le prof demande · Les 4 design patterns · La structure globale</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-yellow">PROF DEMANDE</span><span class="ctitle">Les 4 points clés à maîtriser</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Ce que le prof demande</th><th>Classe concernée</th><th>Onglet</th></tr>
+        <tr><td>Conception classes de données</td><td>Tree, ArithmeticOperation, Operand, Addition, Subtraction, Multiplication, Constant, Variable</td><td>Classes de données</td></tr>
+        <tr><td>Pattern Singleton</td><td>VariableRepository</td><td>Singleton</td></tr>
+        <tr><td>Pattern Simple Factory</td><td>TreeNodeFactory</td><td>Simple Factory</td></tr>
+        <tr><td>Pattern Builder</td><td>TreeBuilder</td><td>Builder</td></tr>
+        <tr><td>Pattern Template Method</td><td>ArithmeticOperation</td><td>Template Method</td></tr>
+      </table></div>
+      <div class="good">✅ Pour chaque pattern : C'est quoi / À quoi ça sert / Comment ça marche + mots-clés importants.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-green">C'EST QUOI</span><span class="ctitle">Un arbre d'expression — définition et exemple</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> Un arbre binaire qui représente une formule mathématique. Chaque nœud = une opération (+,-,*) ou un opérande (nombre/variable).</p>
+      <p class="t"><strong>À quoi ça sert ?</strong> Représenter et évaluer des expressions arithmétiques de façon structurée et récursive.</p>
+      <p class="t"><strong>Comment ça marche ?</strong> On appelle <code>calculate()</code> sur la racine → chaque nœud appelle récursivement ses enfants → les feuilles retournent leur valeur directement.</p>
+      <div class="schema">
+        <svg width="620" height="210" viewBox="0 0 620 210" font-family="'DM Mono',monospace">
+          <text x="310" y="14" text-anchor="middle" font-size="9" fill="#6b8f6b">Formule : 2*X + 3*Y  avec X=1, Y=2  →  résultat = 8</text>
+          <rect x="215" y="22" width="190" height="32" rx="4" fill="#1c2d1c" stroke="#4ade80" stroke-width="2"/>
+          <text x="310" y="35" text-anchor="middle" font-size="10" font-weight="bold" fill="#4ade80">Addition  ( + )</text>
+          <text x="310" y="48" text-anchor="middle" font-size="8" fill="#6b8f6b">calculate() = gauche + droite</text>
+          <line x1="270" y1="54" x2="160" y2="88" stroke="#45475a" stroke-width="1.5" marker-end="url(#a1)"/>
+          <line x1="350" y1="54" x2="460" y2="88" stroke="#45475a" stroke-width="1.5" marker-end="url(#a1)"/>
+          <rect x="65" y="88" width="185" height="32" rx="4" fill="#1c2d1c" stroke="#60a5fa" stroke-width="2"/>
+          <text x="157" y="101" text-anchor="middle" font-size="10" font-weight="bold" fill="#60a5fa">Multiplication ( * )</text>
+          <text x="157" y="114" text-anchor="middle" font-size="8" fill="#6b8f6b">2 × 1 = 2</text>
+          <rect x="370" y="88" width="185" height="32" rx="4" fill="#1c2d1c" stroke="#60a5fa" stroke-width="2"/>
+          <text x="462" y="101" text-anchor="middle" font-size="10" font-weight="bold" fill="#60a5fa">Multiplication ( * )</text>
+          <text x="462" y="114" text-anchor="middle" font-size="8" fill="#6b8f6b">3 × 2 = 6</text>
+          <line x1="110" y1="120" x2="70" y2="155" stroke="#45475a" stroke-width="1.2" marker-end="url(#a1)"/>
+          <line x1="200" y1="120" x2="240" y2="155" stroke="#45475a" stroke-width="1.2" marker-end="url(#a1)"/>
+          <line x1="415" y1="120" x2="375" y2="155" stroke="#45475a" stroke-width="1.2" marker-end="url(#a1)"/>
+          <line x1="510" y1="120" x2="550" y2="155" stroke="#45475a" stroke-width="1.2" marker-end="url(#a1)"/>
+          <rect x="22" y="155" width="95" height="38" rx="3" fill="#2d1a08" stroke="#fb923c" stroke-width="1.5"/>
+          <text x="69" y="170" text-anchor="middle" font-size="9" font-weight="bold" fill="#fb923c">Constant(2)</text>
+          <text x="69" y="184" text-anchor="middle" font-size="8" fill="#6b8f6b">return 2</text>
+          <rect x="195" y="155" width="95" height="38" rx="3" fill="#081a2d" stroke="#89dceb" stroke-width="1.5"/>
+          <text x="242" y="170" text-anchor="middle" font-size="9" font-weight="bold" fill="#89dceb">Variable(X)</text>
+          <text x="242" y="184" text-anchor="middle" font-size="8" fill="#6b8f6b">repo.get("X")=1</text>
+          <rect x="330" y="155" width="95" height="38" rx="3" fill="#2d1a08" stroke="#fb923c" stroke-width="1.5"/>
+          <text x="377" y="170" text-anchor="middle" font-size="9" font-weight="bold" fill="#fb923c">Constant(3)</text>
+          <text x="377" y="184" text-anchor="middle" font-size="8" fill="#6b8f6b">return 3</text>
+          <rect x="503" y="155" width="95" height="38" rx="3" fill="#081a2d" stroke="#89dceb" stroke-width="1.5"/>
+          <text x="550" y="170" text-anchor="middle" font-size="9" font-weight="bold" fill="#89dceb">Variable(Y)</text>
+          <text x="550" y="184" text-anchor="middle" font-size="8" fill="#6b8f6b">repo.get("Y")=2</text>
+          <text x="310" y="205" text-anchor="middle" font-size="9" fill="#4ade80">2 + 6 = 8 ✓</text>
+          <defs><marker id="a1" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5 z" fill="#45475a"/></marker></defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLASSES DE DONNÉES -->
+<div class="section" id="section-data">
+  <div class="stitle">Classes de <span>données</span></div>
+  <div class="ssub">Conception de la hiérarchie des nœuds — interface + abstraites + concrètes</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-blue">INTERFACE</span><span class="ctitle">Tree — le contrat commun à tous les nœuds</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> L'interface que TOUS les nœuds doivent implémenter. Définit le contrat commun.</p>
+      <p class="t"><strong>À quoi ça sert ?</strong> Permettre le polymorphisme — on manipule tout via le type <code>Tree</code> sans savoir si c'est une Addition ou une Constant.</p>
+      <p class="t"><strong>Comment ça marche ?</strong> 3 méthodes obligatoires :</p>
+      <pre><span class="kw">public</span> <span class="if">interface</span> <span class="cl">Tree</span> {
+    <span class="cl">Tree</span> getLeftOperand();   <span class="cm">// sous-arbre gauche (null pour les feuilles)</span>
+    <span class="cl">Tree</span> getRightOperand();  <span class="cm">// sous-arbre droit  (null pour les feuilles)</span>
+    <span class="kw">int</span>  calculate();        <span class="cm">// calcule la valeur de ce nœud</span>
+}</pre>
+      <div class="tip">💡 <strong>Mots-clés :</strong> <code>interface</code> · <code>polymorphisme</code> · <code>contrat</code> · <code>type commun</code></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-red">ABSTRACT</span><span class="ctitle">ArithmeticOperation — nœuds internes avec 2 opérandes</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> Classe abstraite parente de Addition, Subtraction, Multiplication. Factorise les attributs communs.</p>
+      <p class="t"><strong>À quoi ça sert ?</strong> Éviter de dupliquer <code>leftOperand</code> et <code>rightOperand</code> dans les 3 classes d'opérations.</p>
+      <p class="t"><strong>Comment ça marche ?</strong></p>
+      <pre><span class="kw">public abstract class</span> <span class="cl">ArithmeticOperation</span> <span class="kw">implements</span> <span class="cl">Tree</span> {
+    <span class="kw">private</span> <span class="cl">Tree</span> leftOperand;   <span class="cm">// défini UNE FOIS pour Addition/Sub/Mult</span>
+    <span class="kw">private</span> <span class="cl">Tree</span> rightOperand;  <span class="cm">// défini UNE FOIS pour Addition/Sub/Mult</span>
+
+    <span class="kw">public</span> <span class="cl">ArithmeticOperation</span>(<span class="cl">Tree</span> left, <span class="cl">Tree</span> right) {
+        <span class="kw">this</span>.leftOperand = left;
+        <span class="kw">this</span>.rightOperand = right;
+    }
+    <span class="cm">// getters + setters partagés par les 3 sous-classes</span>
+    <span class="cm">// calculate() NON défini → délégué aux sous-classes (Template Method !)</span>
+}</pre>
+      <div class="warn">⚠️ ArithmeticOperation ne définit PAS <code>calculate()</code> — elle force les sous-classes à le faire. C'est le Template Method !</div>
+      <div class="tip">💡 <strong>Avantages des classes abstraites (question fréquente exam) :</strong><br>
+        1) Factorisation : leftOperand/rightOperand définis 1 seule fois au lieu de 3<br>
+        2) Pas de duplication de code<br>
+        3) Garantie : toute sous-classe A FORCÉMENT deux opérandes<br>
+        4) Extensibilité : ajouter Division = juste extends ArithmeticOperation + calculate()<br>
+        5) Polymorphisme : manipuler via le type ArithmeticOperation</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-red">ABSTRACT</span><span class="ctitle">Operand — nœuds feuilles (pas d'enfants)</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> Classe abstraite parente de Constant et Variable. Représente les feuilles de l'arbre.</p>
+      <p class="t"><strong>À quoi ça sert ?</strong> Définir une seule fois que les feuilles n'ont pas d'enfants.</p>
+      <p class="t"><strong>Comment ça marche ?</strong></p>
+      <pre><span class="kw">public abstract class</span> <span class="cl">Operand</span> <span class="kw">implements</span> <span class="cl">Tree</span> {
+    <span class="kw">public</span> <span class="cl">Tree</span> getLeftOperand()  { <span class="kw">return null</span>; } <span class="cm">// feuille → pas d'enfant gauche</span>
+    <span class="kw">public</span> <span class="cl">Tree</span> getRightOperand() { <span class="kw">return null</span>; } <span class="cm">// feuille → pas d'enfant droit</span>
+    <span class="cm">// calculate() absent → Constant et Variable le définissent chacun</span>
+}</pre>
+      <div class="tip">💡 Sans Operand, Constant ET Variable devraient chacune définir getLeft/Right→null. Operand évite cette duplication.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-green">CONCRÈTES</span><span class="ctitle">Les 5 classes concrètes — attributs, calculate(), toString()</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Classe</th><th>Hérite de</th><th>Attribut propre</th><th>calculate()</th><th>toString()</th></tr>
+        <tr><td>Addition</td><td>ArithmeticOperation</td><td>aucun</td><td>L.calculate() + R.calculate()</td><td>"L + R"</td></tr>
+        <tr><td>Subtraction</td><td>ArithmeticOperation</td><td>aucun</td><td>L.calculate() - R.calculate()</td><td>"L - R"</td></tr>
+        <tr><td>Multiplication</td><td>ArithmeticOperation</td><td>aucun</td><td>L.calculate() * R.calculate()</td><td>"L * R"</td></tr>
+        <tr><td>Constant</td><td>Operand</td><td>value: int</td><td>return getValue()</td><td>String.valueOf(value)</td></tr>
+        <tr><td>Variable</td><td>Operand</td><td>name: String</td><td>VariableRepository.getInstance().getValue(name)</td><td>le nom (ex: "X")</td></tr>
+      </table></div>
+      <pre><span class="cm">// Addition — tout ce qu'elle ajoute à ArithmeticOperation :</span>
+<span class="kw">public class</span> <span class="cl">Addition</span> <span class="kw">extends</span> <span class="cl">ArithmeticOperation</span> {
+    <span class="kw">public</span> <span class="cl">Addition</span>(<span class="cl">Tree</span> left, <span class="cl">Tree</span> right) { <span class="kw">super</span>(left, right); }
+
+    <span class="kw">public int</span> calculate() {
+        <span class="kw">return</span> getLeftOperand().calculate() + getRightOperand().calculate();
+        <span class="cm">// ↑ appel RÉCURSIF sur les sous-arbres !</span>
+    }
+    <span class="kw">public</span> <span class="cl">String</span> toString() {
+        <span class="kw">return</span> getLeftOperand().toString() + <span class="st">" + "</span> + getRightOperand().toString();
+    }
+}</pre>
+      <div class="tip">💡 <strong>Récursivité :</strong> calculate() appelle calculate() sur les enfants, jusqu'aux feuilles qui retournent directement leur valeur. Les résultats remontent.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SINGLETON -->
+<div class="section" id="section-singleton">
+  <div class="stitle">Pattern <span>Singleton</span></div>
+  <div class="ssub">VariableRepository — une seule instance pour toutes les variables</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-purple">PATTERN</span><span class="ctitle">Singleton — C'est quoi / À quoi ça sert / Comment ça marche</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="pat">🎯 <strong>C'est quoi ?</strong> Un pattern qui garantit qu'une classe n'a qu'une seule instance dans tout le programme, accessible globalement.</div>
+      <div class="pat">🎯 <strong>À quoi ça sert ?</strong> TreeBuilder enregistre les variables (X=1, Y=2...) et Variable.calculate() les lit. Ils doivent partager les MÊMES données → même instance obligatoire.</div>
+      <div class="pat">🎯 <strong>Comment ça marche ?</strong> 3 éléments obligatoires :</div>
+      <pre><span class="kw">public class</span> <span class="cl">VariableRepository</span> {
+
+    <span class="cm">// 1. Instance unique créée dès le chargement (Eager Singleton)</span>
+    <span class="kw">private static</span> <span class="cl">VariableRepository</span> instance = <span class="kw">new</span> <span class="cl">VariableRepository</span>();
+
+    <span class="cm">// 2. Constructeur PRIVATE → personne ne peut faire new VariableRepository()</span>
+    <span class="kw">private</span> <span class="cl">VariableRepository</span>() { }
+
+    <span class="cm">// 3. Méthode statique → seul accès à l'instance</span>
+    <span class="kw">public static</span> <span class="cl">VariableRepository</span> getInstance() { <span class="kw">return</span> instance; }
+
+    <span class="kw">private</span> HashMap&lt;String, Integer&gt; values = <span class="kw">new</span> HashMap&lt;&gt;();
+
+    <span class="kw">public void</span> register(String name, <span class="kw">int</span> value) { values.put(name, value); }
+
+    <span class="kw">public int</span> getValue(String name) {
+        <span class="kw">if</span> (values.containsKey(name)) <span class="kw">return</span> values.get(name);
+        <span class="kw">return</span> <span class="nb">0</span>; <span class="cm">// variable inconnue → 0 par défaut</span>
+    }
+}</pre>
+      <div class="tw"><table>
+        <tr><th>Élément</th><th>Code</th><th>Rôle</th></tr>
+        <tr><td>Instance statique</td><td>private static VariableRepository instance = new VariableRepository()</td><td>L'unique instance créée une seule fois</td></tr>
+        <tr><td>Constructeur private</td><td>private VariableRepository() { }</td><td>Interdit tout new VariableRepository() de l'extérieur</td></tr>
+        <tr><td>Accès global</td><td>public static getInstance()</td><td>Seul moyen d'accéder à l'instance</td></tr>
+      </table></div>
+      <div class="warn">⚠️ <strong>Eager vs Lazy :</strong> Ici Eager = instance créée au chargement. Lazy = créée seulement au 1er appel à getInstance().</div>
+      <div class="tip">💡 <strong>Mots-clés :</strong> <code>static</code> · <code>private constructor</code> · <code>getInstance()</code> · <code>instance unique</code> · <code>Eager/Lazy</code> · <code>partage de données</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- SIMPLE FACTORY -->
+<div class="section" id="section-factory">
+  <div class="stitle">Pattern <span>Simple Factory</span></div>
+  <div class="ssub">TreeNodeFactory — créer les nœuds sans connaître les classes concrètes</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-purple">PATTERN</span><span class="ctitle">Simple Factory — C'est quoi / À quoi ça sert / Comment ça marche</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="pat">🎯 <strong>C'est quoi ?</strong> Une classe utilitaire avec méthodes statiques qui centralisent la création d'objets de différents types.</div>
+      <div class="pat">🎯 <strong>À quoi ça sert ?</strong> TreeBuilder n'a pas besoin de connaître Addition, Subtraction, Multiplication directement. Il appelle <code>createOperation('+',...)</code> et la Factory crée le bon objet. Découplage !</div>
+      <div class="pat">🎯 <strong>Comment ça marche ?</strong></div>
+      <pre><span class="kw">public class</span> <span class="cl">TreeNodeFactory</span> {
+    <span class="kw">public static</span> <span class="cl">Constant</span> createConstant(<span class="kw">int</span> value) {
+        <span class="kw">return new</span> <span class="cl">Constant</span>(value);
+    }
+    <span class="kw">public static</span> <span class="cl">Variable</span> createVariable(<span class="cl">String</span> name) {
+        <span class="kw">return new</span> <span class="cl">Variable</span>(name);
+    }
+    <span class="kw">public static</span> <span class="cl">ArithmeticOperation</span> createOperation(
+            <span class="kw">char</span> type, <span class="cl">Tree</span> left, <span class="cl">Tree</span> right) {
+        <span class="kw">switch</span> (type) {
+            <span class="kw">case</span> <span class="st">'+'</span>: <span class="kw">return new</span> <span class="cl">Addition</span>(left, right);
+            <span class="kw">case</span> <span class="st">'-'</span>: <span class="kw">return new</span> <span class="cl">Subtraction</span>(left, right);
+            <span class="kw">case</span> <span class="st">'*'</span>: <span class="kw">return new</span> <span class="cl">Multiplication</span>(left, right);
+            <span class="kw">default</span>: <span class="kw">throw new</span> <span class="cl">IllegalArgumentException</span>(<span class="st">"Type inconnu: "</span> + type);
+        }
+    }
+}</pre>
+      <div class="tw"><table>
+        <tr><th>Sans Factory</th><th>Avec Factory</th></tr>
+        <tr><td>TreeBuilder importe et connaît Addition, Subtraction, Multiplication, Constant, Variable</td><td>TreeBuilder dépend uniquement de TreeNodeFactory et des types abstraits</td></tr>
+        <tr><td>Ajouter Division → modifier TreeBuilder</td><td>Ajouter Division → modifier seulement TreeNodeFactory</td></tr>
+      </table></div>
+      <div class="tip">💡 <strong>Mots-clés :</strong> <code>static methods</code> · <code>centralisation</code> · <code>création</code> · <code>découplage</code> · <code>switch</code> · <code>IllegalArgumentException</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- BUILDER -->
+<div class="section" id="section-builder">
+  <div class="stitle">Pattern <span>Builder</span></div>
+  <div class="ssub">TreeBuilder — lit le fichier et construit l'arbre étape par étape</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-purple">PATTERN</span><span class="ctitle">Builder — C'est quoi / À quoi ça sert / Comment ça marche</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="pat">🎯 <strong>C'est quoi ?</strong> Un pattern qui sépare la construction complexe d'un objet de sa représentation finale.</div>
+      <div class="pat">🎯 <strong>À quoi ça sert ?</strong> Construire un arbre complexe depuis un fichier texte, étape par étape, sans que TestTree ait à gérer la complexité.</div>
+      <div class="pat">🎯 <strong>Comment ça marche ?</strong></div>
+      <h4 class="s">Fichier input.txt</h4>
+      <pre>X=1          <span class="cm">← variable X = 1  → enregistrée dans VariableRepository</span>
+Y=2          <span class="cm">← variable Y = 2</span>
+Z=3          <span class="cm">← variable Z = 3</span>
+F=2*X+3*Y-4*Z  <span class="cm">← formule (commence par F=) → stockée dans formula</span></pre>
+      <h4 class="s">Constructeur — lit le fichier ligne par ligne</h4>
+      <pre><span class="kw">public</span> <span class="cl">TreeBuilder</span>(<span class="cl">String</span> fileName) {
+    BufferedReader reader = <span class="kw">new</span> BufferedReader(<span class="kw">new</span> FileReader(fileName));
+    <span class="cl">String</span> line;
+    <span class="kw">while</span> ((line = reader.readLine()) != <span class="kw">null</span>) {
+        <span class="kw">if</span> (!line.startsWith(<span class="st">"F"</span>)) {
+            <span class="cm">// "X=1" → enregistre X→1 dans VariableRepository (Singleton !)</span>
+            <span class="kw">int</span> eq = line.indexOf(<span class="st">"="</span>);
+            variableRepository.register(
+                line.substring(<span class="nb">0</span>, eq),          <span class="cm">// "X"</span>
+                Integer.valueOf(line.substring(eq + <span class="nb">1</span>)) <span class="cm">// 1</span>
+            );
+        } <span class="kw">else</span> {
+            formula = line.substring(<span class="nb">2</span>); <span class="cm">// "F=2*X+3*Y" → formula = "2*X+3*Y"</span>
+        }
+    }
+}</pre>
+      <h4 class="s">buildTree() — construit avec une pile (Stack)</h4>
+      <pre><span class="kw">public</span> <span class="cl">Tree</span> buildTree() {
+    Stack&lt;<span class="cl">Tree</span>&gt; stack = <span class="kw">new</span> Stack&lt;&gt;();
+    <span class="cm">// Parcourt la formule caractère par caractère</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nb">0</span>; i &lt; formula.length(); i++) {
+        <span class="cl">String</span> current = formula.substring(i, i+<span class="nb">1</span>);
+        <span class="kw">if</span> (isConstant(current))        <span class="cm">// chiffre → createConstant()</span>
+        <span class="kw">else if</span> (isVariable(current))   <span class="cm">// lettre  → createVariable()</span>
+        <span class="kw">else if</span> (current.equals(<span class="st">"*"</span>))  <span class="cm">// priorité haute → createOperation('*', pop, null)</span>
+        <span class="kw">else</span>                            <span class="cm">// + ou -  → fusionne la pile</span>
+    }
+    <span class="kw">return</span> stack.pop(); <span class="cm">// retourne la racine = tout l'arbre</span>
+}</pre>
+      <div class="tip">💡 <strong>Utilisation par TestTree :</strong><br>
+        <code>TreeBuilder b = new TreeBuilder("src/test/input.txt");</code><br>
+        <code>Tree tree = b.buildTree();</code><br>
+        <code>System.out.println(tree.toString() + " = " + tree.calculate());</code></div>
+      <div class="tip">💡 <strong>Mots-clés :</strong> <code>Builder</code> · <code>Stack</code> · <code>BufferedReader</code> · <code>construction progressive</code> · <code>séparation construction/représentation</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- TEMPLATE METHOD -->
+<div class="section" id="section-template">
+  <div class="stitle">Pattern <span>Template Method</span></div>
+  <div class="ssub">ArithmeticOperation — structure fixe, calcul délégué aux sous-classes</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-purple">PATTERN</span><span class="ctitle">Template Method — C'est quoi / À quoi ça sert / Comment ça marche</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="pat">🎯 <strong>C'est quoi ?</strong> Un pattern où la classe parente définit le squelette de l'algorithme, et les sous-classes remplissent les étapes spécifiques.</div>
+      <div class="pat">🎯 <strong>À quoi ça sert ?</strong> ArithmeticOperation fixe que toute opération A un opérande gauche ET droit. Les sous-classes définissent seulement COMMENT les combiner (+, -, *).</div>
+      <div class="pat">🎯 <strong>Comment ça marche ?</strong></div>
+      <pre><span class="cm">// ArithmeticOperation FIXE la structure (le template) :</span>
+<span class="kw">public abstract class</span> <span class="cl">ArithmeticOperation</span> <span class="kw">implements</span> <span class="cl">Tree</span> {
+    <span class="kw">private</span> <span class="cl">Tree</span> leftOperand;   <span class="cm">// structure FIXÉE : toujours 2 opérandes</span>
+    <span class="kw">private</span> <span class="cl">Tree</span> rightOperand;
+    <span class="cm">// calculate() NON défini → les sous-classes DOIVENT le définir</span>
+}
+
+<span class="cm">// Addition REMPLIT l'étape :</span>
+<span class="kw">public int</span> calculate() { <span class="kw">return</span> getLeft().calculate() + getRight().calculate(); }
+
+<span class="cm">// Subtraction REMPLIT différemment :</span>
+<span class="kw">public int</span> calculate() { <span class="kw">return</span> getLeft().calculate() - getRight().calculate(); }
+
+<span class="cm">// Multiplication REMPLIT différemment :</span>
+<span class="kw">public int</span> calculate() { <span class="kw">return</span> getLeft().calculate() * getRight().calculate(); }</pre>
+      <div class="tw"><table>
+        <tr><th>Rôle</th><th>Classe</th><th>Ce qu'elle fait</th></tr>
+        <tr><td>Template (squelette)</td><td>ArithmeticOperation</td><td>Fixe la structure : 2 opérandes. Ne définit PAS calculate().</td></tr>
+        <tr><td>Étape concrète</td><td>Addition</td><td>@Override calculate() : L + R</td></tr>
+        <tr><td>Étape concrète</td><td>Subtraction</td><td>@Override calculate() : L - R</td></tr>
+        <tr><td>Étape concrète</td><td>Multiplication</td><td>@Override calculate() : L × R</td></tr>
+      </table></div>
+      <div class="good">✅ Ajouter Division = juste <code>class Division extends ArithmeticOperation</code> avec <code>calculate() { return L / R; }</code>. Rien d'autre à modifier !</div>
+      <div class="tip">💡 <strong>Mots-clés :</strong> <code>abstract class</code> · <code>squelette</code> · <code>structure fixe</code> · <code>étapes déléguées</code> · <code>@Override</code> · <code>extensibilité</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCHÉMA GLOBAL -->
+<div class="section" id="section-schema">
+  <div class="stitle">Schéma <span>global</span></div>
+  <div class="ssub">Les 4 patterns et comment ils s'articulent ensemble</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-yellow">EXAM</span><span class="ctitle">Les 4 patterns dans Tree v1 — vue d'ensemble</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="schema">
+        <svg width="660" height="300" viewBox="0 0 660 300" font-family="'DM Mono',monospace">
+          <!-- BUILDER -->
+          <rect x="10" y="10" width="155" height="75" rx="5" fill="#141f14" stroke="#fb923c" stroke-width="2"/>
+          <text x="87" y="27" text-anchor="middle" font-size="9" fill="#fb923c">«Builder»</text>
+          <text x="87" y="44" text-anchor="middle" font-size="11" font-weight="bold" fill="#fb923c">TreeBuilder</text>
+          <text x="87" y="59" text-anchor="middle" font-size="8" fill="#45475a">lit input.txt</text>
+          <text x="87" y="71" text-anchor="middle" font-size="8" fill="#45475a">buildTree() avec Stack</text>
+          <text x="87" y="83" text-anchor="middle" font-size="8" fill="#45475a">→ retourne Tree</text>
+          <!-- SINGLETON -->
+          <rect x="10" y="105" width="155" height="70" rx="5" fill="#141f14" stroke="#c084fc" stroke-width="2"/>
+          <text x="87" y="122" text-anchor="middle" font-size="9" fill="#c084fc">«Singleton»</text>
+          <text x="87" y="139" text-anchor="middle" font-size="11" font-weight="bold" fill="#c084fc">VariableRepository</text>
+          <text x="87" y="154" text-anchor="middle" font-size="8" fill="#45475a">instance unique</text>
+          <text x="87" y="166" text-anchor="middle" font-size="8" fill="#45475a">register() / getValue()</text>
+          <text x="87" y="178" text-anchor="middle" font-size="8" fill="#45475a">private constructor</text>
+          <!-- FACTORY -->
+          <rect x="10" y="195" width="155" height="70" rx="5" fill="#141f14" stroke="#60a5fa" stroke-width="2"/>
+          <text x="87" y="212" text-anchor="middle" font-size="9" fill="#60a5fa">«Simple Factory»</text>
+          <text x="87" y="229" text-anchor="middle" font-size="11" font-weight="bold" fill="#60a5fa">TreeNodeFactory</text>
+          <text x="87" y="244" text-anchor="middle" font-size="8" fill="#45475a">createConstant(int)</text>
+          <text x="87" y="256" text-anchor="middle" font-size="8" fill="#45475a">createVariable(String)</text>
+          <text x="87" y="268" text-anchor="middle" font-size="8" fill="#45475a">createOperation(char,T,T)</text>
+          <!-- Flèches -->
+          <line x1="165" y1="48" x2="220" y2="100" stroke="#fb923c" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#a2)"/>
+          <text x="178" y="72" font-size="7.5" fill="#fb923c">utilise →</text>
+          <line x1="165" y1="140" x2="380" y2="220" stroke="#c084fc" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#a2)"/>
+          <text x="250" y="168" font-size="7.5" fill="#c084fc">getInstance()</text>
+          <line x1="165" y1="230" x2="220" y2="180" stroke="#60a5fa" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#a2)"/>
+          <text x="175" y="215" font-size="7.5" fill="#60a5fa">crée →</text>
+          <!-- TEMPLATE METHOD + DATA -->
+          <rect x="220" y="15" width="430" height="255" rx="6" fill="#141f14" stroke="#4ade80" stroke-width="1.5"/>
+          <text x="435" y="35" text-anchor="middle" font-size="9" fill="#4ade80">«Template Method» + Classes de données</text>
+          <!-- Tree interface -->
+          <rect x="330" y="44" width="215" height="38" rx="4" fill="#1c2d1c" stroke="#89b4fa" stroke-width="1.5"/>
+          <text x="437" y="60" text-anchor="middle" font-size="8" fill="#89b4fa">«interface» Tree</text>
+          <text x="437" y="75" text-anchor="middle" font-size="7.5" fill="#45475a">calculate()  getLeft/Right()</text>
+          <!-- ArithmeticOperation -->
+          <rect x="228" y="102" width="205" height="55" rx="4" fill="#1c2d1c" stroke="#f38ba8" stroke-width="1.5"/>
+          <text x="330" y="118" text-anchor="middle" font-size="8" fill="#f38ba8">«abstract» ArithmeticOperation</text>
+          <text x="330" y="131" text-anchor="middle" font-size="7" fill="#c084fc">«Template Method»</text>
+          <text x="330" y="143" text-anchor="middle" font-size="7.5" fill="#45475a">left/right: Tree | getters/setters</text>
+          <text x="330" y="155" text-anchor="middle" font-size="7.5" fill="#f38ba8">calculate() → délégué !</text>
+          <!-- Operand -->
+          <rect x="450" y="102" width="190" height="55" rx="4" fill="#1c2d1c" stroke="#f38ba8" stroke-width="1.5"/>
+          <text x="545" y="118" text-anchor="middle" font-size="8" fill="#f38ba8">«abstract» Operand</text>
+          <text x="545" y="133" text-anchor="middle" font-size="7.5" fill="#45475a">getLeft() → null</text>
+          <text x="545" y="145" text-anchor="middle" font-size="7.5" fill="#45475a">getRight() → null</text>
+          <!-- Implements -->
+          <line x1="370" y1="82" x2="330" y2="102" stroke="#89b4fa" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#a2)"/>
+          <line x1="505" y1="82" x2="545" y2="102" stroke="#89b4fa" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#a2)"/>
+          <!-- Concrètes ArithOp -->
+          <line x1="280" y1="157" x2="255" y2="195" stroke="#f38ba8" stroke-width="1" marker-end="url(#a2)"/>
+          <line x1="330" y1="157" x2="330" y2="195" stroke="#f38ba8" stroke-width="1" marker-end="url(#a2)"/>
+          <line x1="380" y1="157" x2="405" y2="195" stroke="#f38ba8" stroke-width="1" marker-end="url(#a2)"/>
+          <rect x="228" y="195" width="75" height="35" rx="3" fill="#1c2d1c" stroke="#4ade80" stroke-width="1.2"/>
+          <text x="265" y="210" text-anchor="middle" font-size="8" font-weight="bold" fill="#4ade80">Addition</text>
+          <text x="265" y="223" text-anchor="middle" font-size="7.5" fill="#45475a">L + R</text>
+          <rect x="310" y="195" width="80" height="35" rx="3" fill="#1c2d1c" stroke="#4ade80" stroke-width="1.2"/>
+          <text x="350" y="210" text-anchor="middle" font-size="8" font-weight="bold" fill="#4ade80">Subtraction</text>
+          <text x="350" y="223" text-anchor="middle" font-size="7.5" fill="#45475a">L - R</text>
+          <rect x="397" y="195" width="90" height="35" rx="3" fill="#1c2d1c" stroke="#4ade80" stroke-width="1.2"/>
+          <text x="442" y="210" text-anchor="middle" font-size="8" font-weight="bold" fill="#4ade80">Multiplication</text>
+          <text x="442" y="223" text-anchor="middle" font-size="7.5" fill="#45475a">L × R</text>
+          <!-- Concrètes Operand -->
+          <line x1="500" y1="157" x2="500" y2="195" stroke="#f38ba8" stroke-width="1" marker-end="url(#a2)"/>
+          <line x1="590" y1="157" x2="610" y2="195" stroke="#f38ba8" stroke-width="1" marker-end="url(#a2)"/>
+          <rect x="472" y="195" width="80" height="35" rx="3" fill="#1c2d1c" stroke="#4ade80" stroke-width="1.2"/>
+          <text x="512" y="210" text-anchor="middle" font-size="8" font-weight="bold" fill="#4ade80">Constant</text>
+          <text x="512" y="223" text-anchor="middle" font-size="7.5" fill="#45475a">→ value</text>
+          <rect x="565" y="195" width="80" height="35" rx="3" fill="#1c2d1c" stroke="#4ade80" stroke-width="1.2"/>
+          <text x="605" y="210" text-anchor="middle" font-size="8" font-weight="bold" fill="#4ade80">Variable</text>
+          <text x="605" y="223" text-anchor="middle" font-size="7.5" fill="#45475a">→ repo.get()</text>
+          <defs><marker id="a2" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5 z" fill="#45475a"/></marker></defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="section" id="section-quiz">
+  <div class="stitle">Quiz <span>éclair</span></div>
+  <div class="ssub">Questions type exam — clique pour révéler</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-yellow">EXAM</span><span class="ctitle">Questions type contrôle — Tree v1</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Singleton — C'est quoi ? À quoi ça sert ? Comment ça marche ?</div>
+        <div class="qz-a">C'est quoi : pattern qui garantit une seule instance d'une classe dans tout le programme. À quoi ça sert : VariableRepository doit être partagé entre TreeBuilder (enregistre les variables) et Variable.calculate() (les lit) → doivent voir les mêmes données. Comment ça marche : 3 éléments : (1) private static VariableRepository instance = new VariableRepository(), (2) constructeur private → interdit new de l'extérieur, (3) public static getInstance() → retourne toujours la même instance.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Simple Factory — C'est quoi ? À quoi ça sert ? Comment ça marche ?</div>
+        <div class="qz-a">C'est quoi : classe utilitaire avec méthodes statiques qui centralisent la création d'objets. À quoi ça sert : TreeBuilder appelle createOperation('+', left, right) sans connaître Addition directement → découplage. Comment ça marche : switch(type) → case '+' : new Addition(...), case '-' : new Subtraction(...), case '*' : new Multiplication(...). Lève IllegalArgumentException si type inconnu.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Builder — C'est quoi ? À quoi ça sert ? Comment ça marche ?</div>
+        <div class="qz-a">C'est quoi : pattern qui sépare la construction complexe d'un objet de sa représentation. À quoi ça sert : construire un arbre depuis un fichier texte sans que TestTree gère la complexité. Comment ça marche : le constructeur lit le fichier (BufferedReader), enregistre les variables dans VariableRepository (Singleton), puis buildTree() parcourt la formule caractère par caractère avec une Stack pour construire l'arbre dans le bon ordre de priorité.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Template Method — C'est quoi ? À quoi ça sert ? Comment ça marche ?</div>
+        <div class="qz-a">C'est quoi : pattern où la classe parente fixe le squelette de l'algorithme, les sous-classes remplissent les étapes spécifiques. À quoi ça sert : ArithmeticOperation fixe que toute opération a deux opérandes (left, right) → les sous-classes définissent seulement le calcul (+, -, *). Comment ça marche : ArithmeticOperation ne définit PAS calculate() → force Addition/Subtraction/Multiplication à l'implémenter avec @Override.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Quels sont les avantages des classes abstraites ArithmeticOperation et Operand ?</div>
+        <div class="qz-a">1) Factorisation : leftOperand/rightOperand définis UNE FOIS dans ArithmeticOperation au lieu de 3 fois. 2) Pas de duplication : Operand définit getLeft/Right→null une fois pour Constant ET Variable. 3) Garantie : toute sous-classe d'ArithmeticOperation A FORCÉMENT deux opérandes. 4) Extensibilité : ajouter Division = extends ArithmeticOperation + implement calculate() seulement. 5) Polymorphisme : manipuler Addition/Sub/Mult via leur type commun ArithmeticOperation.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Pour "2*X+3*Y" avec X=1, Y=2 — quel est le résultat et comment se fait la récursion ?</div>
+        <div class="qz-a">Résultat = 8. Récursion : Addition.calculate() → Multiplication(2,X).calculate() → Constant(2)=2 et Variable(X)=repo.get("X")=1 → retourne 2. Puis Multiplication(3,Y).calculate() → Constant(3)=3 et Variable(Y)=2 → retourne 6. Addition retourne 2+6=8. Les feuilles (Constant, Variable) sont la base de récursion : elles retournent directement leur valeur sans appel récursif.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-green">MOTS-CLÉS</span><span class="ctitle">À retenir pour l'exam</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin:0.5rem 0">
+        <span class="pat-badge">Singleton</span><span class="pat-badge">private constructor</span><span class="pat-badge">static instance</span><span class="pat-badge">getInstance()</span><span class="pat-badge">Eager/Lazy</span>
+        <span class="pat-badge">Simple Factory</span><span class="pat-badge">switch(type)</span><span class="pat-badge">static methods</span><span class="pat-badge">centralisation création</span><span class="pat-badge">découplage</span>
+        <span class="pat-badge">Builder</span><span class="pat-badge">Stack</span><span class="pat-badge">buildTree()</span><span class="pat-badge">BufferedReader</span><span class="pat-badge">construction progressive</span>
+        <span class="pat-badge">Template Method</span><span class="pat-badge">abstract class</span><span class="pat-badge">squelette</span><span class="pat-badge">@Override</span><span class="pat-badge">étapes déléguées</span>
+        <span class="pat-badge">interface Tree</span><span class="pat-badge">polymorphisme</span><span class="pat-badge">récursivité</span><span class="pat-badge">calculate()</span><span class="pat-badge">IS-A</span><span class="pat-badge">factorisation</span><span class="pat-badge">extensibilité</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+function show(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('section-'+id).classList.add('visible');event.target.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function toggle(h){h.parentElement.classList.toggle('open');}
+function tq(el){el.querySelector('.qz-a').classList.toggle('show');}
+</script>
+</body>
+</html>
